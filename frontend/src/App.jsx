@@ -168,15 +168,22 @@ export default function App() {
           <div className="form-group">
             <label>Город</label>
             <select value={city} onChange={e => {
-              setCity(e.target.value);
-              // Простая логика координат для городов
-              if (e.target.value === 'Москва') { setLat(55.75); setLon(37.61); }
-              if (e.target.value === 'Санкт-Петербург') { setLat(59.93); setLon(30.33); }
-              if (e.target.value === 'Казань') { setLat(55.79); setLon(49.12); }
+              const val = e.target.value;
+              setCity(val);
+              // Устанавливаем координаты в зависимости от выбранного города
+              if (val === 'Санкт-Петербург') { setLat(59.93); setLon(30.33); }
+              if (val === 'Москва') { setLat(55.75); setLon(37.61); }
+              if (val === 'Сочи') { setLat(43.59); setLon(39.72); }
+              if (val === 'Дубай') { setLat(25.20); setLon(55.27); }
+              if (val === 'Ереван') { setLat(40.18); setLon(44.51); }
+              if (val === 'Лондон') { setLat(51.50); setLon(-0.12); }
             }}>
-              <option value="Санкт-Петербург">Санкт-Петербург</option>
-              <option value="Москва">Москва</option>
-              <option value="Казань">Казань</option>
+              <option value="Санкт-Петербург">Санкт-Петербург (Холодно)</option>
+              <option value="Москва">Москва (Холодно)</option>
+              <option value="Сочи">Сочи (Тепло)</option>
+              <option value="Дубай">Дубай (Жарко)</option>
+              <option value="Ереван">Ереван (Умеренно)</option>
+              <option value="Лондон">Лондон (Дожди)</option>
             </select>
           </div>
           <button type="submit" className="btn-primary w-100" disabled={loading}>
@@ -229,17 +236,45 @@ export default function App() {
           ) : (
             <div>
               {plan.degraded && <p className="warning">⚠️ Качество воздуха недоступно.</p>}
-              <div className="windows-list">
-                {plan.payload.windows.map((w, index) => (
-                  <div key={index} className="window-card">
-                    <div>
-                      <div className="window-date">{new Date(w.start).toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-                      <div className="window-time">{new Date(w.start).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} — {new Date(w.end).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</div>
-                    </div>
-                    <div className="window-score">{w.avg_score} / 100</div>
+              
+              {plan.payload.windows && plan.payload.windows.length > 0 ? (
+                <>
+                  {plan.payload.windows.length < sessions && (
+                    <p className="warning" style={{background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a'}}>
+                      ⚠️ Найдено только {plan.payload.windows.length} из {sessions} окон. В остальные дни погода не подходит для этого вида спорта.
+                    </p>
+                  )}
+                  <div className="windows-list">
+                    {plan.payload.windows.map((w, index) => {
+                      const startDate = new Date(w.start);
+                      const endDate = new Date(w.end);
+                      const isSameDay = startDate.getDate() === endDate.getDate();
+                      
+                      return (
+                        <div key={index} className="window-card">
+                          <div>
+                            <div className="window-date">
+                              {startDate.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}
+                            </div>
+                            <div className="window-time">
+                              {startDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })} — {endDate.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}
+                              {!isSameDay && <span style={{fontSize: '12px', color: '#64748b'}}> (след. день)</span>}
+                            </div>
+                          </div>
+                          <div className="window-score">{w.avg_score} / 100</div>
+                        </div>
+                      )
+                    })}
                   </div>
-                ))}
-              </div>
+                </>
+              ) : (
+                <div className="empty-state" style={{color: '#ef4444', background: '#fef2f2', padding: '20px', borderRadius: '8px'}}>
+                  <p>😔 К сожалению, на этой неделе погода не подходит для этого вида спорта.</p>
+                  <p style={{fontSize: '14px', marginTop: '10px'}}>
+                    Попробуйте выбрать <b>Бег</b> или зарегистрируйте нового пользователя в теплом городе (например, <b>Сочи</b> или <b>Дубай</b>).
+                  </p>
+                </div>
+              )}
             </div>
           )}
         </div>
