@@ -100,5 +100,27 @@ services:
       redis:
         condition: service_healthy
 
+
+  # 8. Изолированный запуск тестов
+  tests:
+    build: ./backend
+    command: pytest -v
+    environment:
+      DATABASE_URL: postgresql+asyncpg://weatherfit:weatherfit@db:5432/weatherfit
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: super-secret-key-for-dev
+      OPEN_METEO_FORECAST_URL: https://api.open-meteo.com/v1/forecast
+      OPEN_METEO_AIR_QUALITY_URL: https://air-quality-api.open-meteo.com/v1/air-quality
+      SMTP_HOST: mailhog
+      SMTP_PORT: 1025
+      SMTP_FROM: noreply@weatherfit.local
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    profiles: ["test"] # Запускается только по специальной команде
+
+
 volumes:
   pgdata:
