@@ -757,6 +757,7 @@ graph TB
 
 **Запуск проекта:**
 docker compose up --build -d
+
 Доступные сервисы:
 
 Web-интерфейс: http://localhost:3000
